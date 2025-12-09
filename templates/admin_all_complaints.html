@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard - All Complaints</title>
+    <style>
+        /* This style is adapted from your admin_dashboard.html */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacMacFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif; background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); min-height: 100vh; padding: 40px 20px; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 50px; background-color: #eae9e9; border-radius: 12px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3), 0 4px 12px rgba(0, 0, 0, 0.1); position: relative; }
+        .top-header-bar { display: flex; justify-content: space-between; align-items: center; padding-bottom: 18px; margin-bottom: 30px; border-bottom: 3px solid #2563eb; }
+        .header-title-content { display: flex; align-items: center; gap: 15px; flex-grow: 1; }
+        .college-logo-small { width: 55px; height: auto; }
+        h2 { color: #1a202c; margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.5px; }
+        h3 { color: #374151; font-size: 22px; font-weight: 600; margin-top: 45px; margin-bottom: 12px; padding-left: 20px; border-left: 5px solid #2563eb; display: flex; align-items: center; }
+        .table-description { color: #6b7280; font-size: 15px; margin-bottom: 20px; padding-left: 25px; font-weight: 400; }
+        
+        /* --- TABLE STYLING --- */
+        table { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 25px; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); }
+        th, td { padding: 16px 18px; text-align: left; font-size: 15px; }
+        th { background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%); color: #ffffff; font-weight: 600; text-transform: uppercase; font-size: 13px; letter-spacing: 0.5px; }
+        tbody tr { background-color: #ffffff; border-bottom: 1px solid #e5e7eb; transition: all 0.2s ease; }
+        tbody tr:hover { background-color: #f9fafb; transform: scale(1.005); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); }
+        td { color: #374151; font-weight: 400; }
+        
+        /* --- DUPLICATE ROW STYLING (CRITICAL FIX) --- */
+        .duplicate-row { background-color: #f4ffd8 !important; border-left: 5px solid #def78b; }
+        .duplicate-row td { background-color: transparent !important; }
+
+        /* --- PRIORITY BADGES (Styles are reused) --- */
+        .priority-high { background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%); color: #991b1b; font-weight: 700; padding: 6px 14px; border-radius: 6px; display: inline-block; min-width: 60px; text-align: center; font-size: 14px; box-shadow: 0 2px 4px rgba(220, 38, 38, 0.2); }
+        .priority-medium { background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); color: #92400e; font-weight: 600; padding: 6px 14px; border-radius: 6px; display: inline-block; min-width: 60px; text-align: center; font-size: 14px; }
+        .priority-low { background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%); color: #1e40af; font-weight: 600; padding: 6px 14px; border-radius: 6px; display: inline-block; min-width: 60px; text-align: center; font-size: 14px; }
+        .status-select { padding: 10px 16px; border-radius: 8px; border: 2px solid #d1d5db; font-size: 14px; min-width: 150px; background-color: #ffffff; cursor: pointer; transition: all 0.3s ease; outline: none; font-family: inherit; }
+        .file-link { color: #2563eb; font-weight: 600; padding: 8px 16px; background-color: #eff6ff; border-radius: 6px; display: inline-block; transition: all 0.3s ease; text-decoration: none; font-size: 14px; }
+        .no-file { color: #9ca3af; font-style: italic; font-size: 14px; }
+        .empty-state { text-align: center; color: #6b7280; font-style: italic; padding: 40px 20px; }
+        /* Responsive CSS is omitted for brevity but should be retained from original */
+
+        /* --- BACK BUTTON STYLE --- */
+        /* --- BACK BUTTON STYLE (FIXED) --- */
+.back-to-urgent-link { 
+    display: inline-block;
+    margin-right: 15px;
+}
+
+.back-to-urgent-link a { 
+    color: #ffffff !important;
+    text-decoration: none !important; 
+    font-weight: 600; 
+    font-size: 15px;
+    padding: 12px 24px; 
+    border-radius: 8px; 
+    transition: all 0.3s ease;
+    background: #10b981;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    display: inline-block;
+    border: none;
+}
+
+.back-to-urgent-link a:hover {
+    background: #059669;
+    color: #ffffff !important;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
+    text-decoration: none !important;
+}
+
+.back-to-urgent-link a:visited {
+    color: #ffffff !important;
+}
+
+.back-to-urgent-link a:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+}
+
+        /* Add these new styles */
+        .active-filter {
+            background-color: #007bff !important; /* Blue for the selected filter */
+            color: white !important;
+            border-color: #007bff !important;
+        }
+
+        .filter-button {
+            display: inline-block;
+            padding: 8px 15px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            background-color: #f3f4f6; /* Subtle background */
+            color: #343a40;
+            border: 1px solid #ced4da;
+        }
+        .filter-button:hover {
+            background-color: #d1d5db;
+            transform: translateY(-1px);
+        }
+
+        /* Responsive Design */
+@media (max-width: 768px) {
+    body { 
+        padding: 20px 10px; 
+    }
+    
+    .container { 
+        padding: 30px 20px; 
+        border-radius: 8px;
+    }
+    
+    h2 { 
+        font-size: 24px; 
+        letter-spacing: -0.3px;
+    }
+    
+    h3 {
+        font-size: 18px;
+        margin-top: 30px;
+        padding-left: 15px;
+    }
+    
+    .top-header-bar { 
+        flex-direction: column; 
+        align-items: stretch; 
+        gap: 15px; 
+        padding-bottom: 15px;
+        margin-bottom: 20px;
+    }
+    
+    .header-title-content {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 10px;
+    }
+    
+    .college-logo-small {
+        width: 45px;
+    }
+    
+    .logout-container { 
+        text-align: center; 
+    }
+    
+    .logout-container a { 
+        width: 100%; 
+        display: block;
+    }
+    
+    .back-to-urgent-link {
+        width: 100%;
+        text-align: center;
+        margin-right: 0;
+        margin-bottom: 10px;
+    }
+    
+    .filter-button {
+        display: block;
+        width: 100%;
+        margin-bottom: 8px;
+        text-align: center;
+    }
+    
+    .table-description {
+        font-size: 14px;
+        padding-left: 15px;
+        margin-bottom: 15px;
+    }
+    
+    /* Table Responsive */
+    table {
+        font-size: 14px;
+        border-radius: 8px;
+    }
+    
+    th, td {
+        padding: 12px 10px;
+        font-size: 13px;
+    }
+    
+    th {
+        font-size: 11px;
+    }
+    
+    .status-select {
+        min-width: 120px;
+        padding: 8px 12px;
+        font-size: 13px;
+    }
+    
+    .priority-high, 
+    .priority-medium, 
+    .priority-low {
+        padding: 5px 10px;
+        font-size: 12px;
+        min-width: 50px;
+    }
+    
+    .file-link {
+        padding: 6px 12px;
+        font-size: 13px;
+    }
+    
+    .empty-state {
+        padding: 30px 15px;
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 480px) {
+    .container {
+        padding: 20px 15px;
+    }
+    
+    h2 {
+        font-size: 20px;
+    }
+    
+    h3 {
+        font-size: 16px;
+        margin-top: 25px;
+    }
+    
+    /* Make table scrollable on very small screens */
+    .table-container {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    
+    table {
+        min-width: 600px;
+    }
+    
+    th, td {
+        padding: 10px 8px;
+        font-size: 12px;
+    }
+}
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        
+        <div class="top-header-bar">
+            <div class="header-title-content">
+                <img src="{{ url_for('static', filename='vit_logo.jpg') }}" alt="VIT Logo" class="college-logo-small">
+                <h2>Admin Dashboard</h2>
+            </div>
+
+            <div class="back-to-urgent-link">
+                    <a href="{{ url_for('admin_dashboard') }}">
+                        ← Back to Recents
+                    </a>
+            </div>
+        </div>
+        
+        {% if message %}<div class="message">{{ message }}</div>{% endif %}
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            
+            <div>
+                {% if show_all %}
+                    <h3>All Historical Complaints (Full Archive)</h3>
+                {% else %}
+                    <h3>Top 5 Urgent Complaints (Priority Queue)</h3>
+                {% endif %}
+                <p class="table-description" style="padding-left: 0;">
+                    {% if show_all %}
+                        Showing all complaints, prioritized by score and submission date.
+                    {% else %}
+                        Displaying the top 5 most urgent/recent complaints for immediate action.
+                    {% endif %}
+                </p>
+            </div>
+
+            <div style="display: flex; gap: 10px; flex-shrink: 0; margin-top: -20px;">
+                <a href="{{ url_for('admin_all_complaints', status='unresolved') }}" 
+                    class="filter-button {% if active_filter == 'unresolved' %}active-filter{% endif %}"
+                    style="background-color: #ffc107;">Actionable ({{ get_pending_count() }})
+                </a>
+                
+                <a href="{{ url_for('admin_all_complaints', status='all') }}" 
+                    class="filter-button {% if active_filter == 'all' or active_filter == None %}active-filter{% endif %}">Show All
+                </a>
+
+                <a href="{{ url_for('admin_all_complaints', status='Resolved') }}" 
+                    class="filter-button {% if active_filter == 'Resolved' %}active-filter{% endif %}">Resolved
+                </a>
+
+                <a href="{{ url_for('admin_all_complaints', status='Linked Duplicate') }}" 
+                    class="filter-button {% if active_filter == 'Linked Duplicate' %}active-filter{% endif %}">Duplicates</a>
+
+                {% if not show_all %}
+                    <a href="{{ url_for('admin_all_complaints') }}" 
+                       class="filter-button active-filter" 
+                       style="background-color: #007bff; color: white; margin-left: 10px;">
+                        📂 View Full Archive
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Student Email</th>
+                    <th>Title</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Attachment</th> 
+                    <th>Submitted</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for complaint in complaints %}
+                {% set row_class = 'duplicate-row' if complaint.status == 'Linked Duplicate' %}
+                <tr class="{{ row_class }}">
+                    <td>#{{ complaint.complaint_id }}</td>
+                    <td><a href="mailto:{{ complaint.student.email }}" class="email-link">{{ complaint.student.email }}</a></td> 
+                    <td title="{{ complaint.description }}">{{ complaint.title }}</td>
+                    
+                    <td>
+                        {% if complaint.priority_score %}
+                            {% set score = complaint.priority_score %}
+                            {% if score >= 8 %}
+                                <span class="priority-high">{{ score }}</span>
+                            {% elif score >= 5 %}
+                                <span class="priority-medium">{{ score }}</span>
+                            {% else %}
+                                <span class="priority-low">{{ score }}</span>
+                            {% endif %}
+                        {% else %}
+                            <span class="no-file">N/A</span>
+                        {% endif %}
+                    </td>
+                    
+                    <td>
+                        <form method="POST" action="{{ url_for('update_status', complaint_id=complaint.complaint_id) }}" class="status-form">
+                            <select name="status" class="status-select" onchange="this.form.submit()">
+                                <option value="{{ complaint.status }}" selected hidden>{{ complaint.status }}</option>
+                                <option value="Pending">Pending</option>
+                                <option value="In Progress">In Progress</option>
+                                <option value="Resolved">Resolved</option>
+                                <option value="Linked Duplicate">Linked Duplicate</option>
+                            </select>
+                        </form>
+                    </td>
+                    
+                    <td>
+                        {% if complaint.attachment_path %}
+                            <a href="{{ url_for('uploaded_file', filename=complaint.attachment_path) }}" target="_blank" class="file-link">📎 View</a>
+                        {% else %}
+                            <span class="no-file">No File</span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ format_ist(complaint.submission_date) }}</td>
+                </tr>
+                {% endfor %}
+                {% if not complaints %}
+                <tr>
+                    <td colspan="7" class="empty-state">No complaints in the system yet.</td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

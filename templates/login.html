@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login</title>
+    <style>
+        /* General Styles for the modern card look */
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif; 
+            margin: 0; 
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .auth-card { 
+            width: 100%; 
+            max-width: 420px;
+            padding: 50px 45px; 
+            background-color: #eae9e9; 
+            border-radius: 12px; 
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3), 0 4px 12px rgba(0, 0, 0, 0.1); 
+        }
+        
+        /* --- HEADER CONTAINER FIX (FLEXBOX) --- */
+        .header-container {
+            display: flex;
+            align-items: center; /* Vertically centers logo and text */
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #2563eb;
+        }
+        .college-logo {
+            max-width: 50px; /* Reduced size for side-by-side display */
+            height: auto;
+            margin-right: 50px; /* Spacing between logo and text */
+        }
+        h2 { 
+            color: #1a202c; 
+            margin: 0; /* Remove default margin */
+            flex-grow: 1; /* Allows text to take up remaining space */
+            text-align: left; /* Aligns text left next to the logo */
+            font-weight: 700;
+            font-size: 24px; /* Slightly smaller to fit the line */
+            letter-spacing: -0.5px;
+        }
+        /* --- END HEADER CONTAINER FIX --- */
+        
+        /* Input and Button Styles */
+        input { 
+            display: block; 
+            width: 100%; 
+            padding: 15px 18px; 
+            margin-bottom: 22px; 
+            border: 2px solid #d1d5db; 
+            border-radius: 8px; 
+            box-sizing: border-box; 
+            font-size: 15px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            background-color: #f9fafb;
+        }
+        input:focus {
+            outline: none;
+            border-color: #2563eb;
+            background-color: #ffffff;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        }
+        input::placeholder {
+            color: #9ca3af;
+        }
+        button { 
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            color: white; 
+            padding: 16px; 
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            width: 100%; 
+            font-size: 17px;
+            font-weight: 600;
+            transition: all 0.3s ease; 
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+            font-family: inherit;
+        }
+        button:hover { 
+            background: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.5);
+        }
+        button:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);
+        }
+        
+        /* Utility and Error Styles */
+        .error { 
+            color: #dc2626; 
+            text-align: center; 
+            margin-bottom: 20px;
+            padding: 14px;
+            background-color: #fef2f2;
+            border-left: 4px solid #dc2626;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .password-container { 
+            position: relative; 
+            margin-bottom: 22px; 
+        }
+        .password-toggle { 
+            position: absolute; 
+            right: 18px; 
+            top: 16px; 
+            cursor: pointer; 
+            user-select: none; 
+            font-size: 14px; 
+            color: #2563eb;
+            font-weight: 600;
+            transition: color 0.2s ease;
+        }
+        .password-toggle:hover {
+            color: #1d4ed8;
+        }
+        a { 
+            color: #2563eb; 
+            text-decoration: none; 
+            font-weight: 600;
+            transition: color 0.2s ease;
+            border-bottom: 2px solid transparent;
+        }
+        a:hover {
+            color: #1d4ed8;
+            border-bottom: 2px solid #1d4ed8;
+        }
+        .footer-text {
+            text-align: center;
+            margin-top: 28px; 
+            font-size: 15px;
+            color: #6b7280;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-card">
+        <div class="header-container">
+            <img src="{{ url_for('static', filename='vit_logo.jpg') }}" alt="College Logo" class="college-logo">
+            <h2>VIT Grievance Login</h2>
+        </div>
+        
+        {% if error %}<p class="error">{{ error }}</p>{% endif %}
+        <form method="POST">
+            <input type="email" name="email" placeholder="Email (@vit.edu)" required>
+            
+            <div class="password-container">
+                <input type="password" id="login-password" name="password" placeholder="Password" required>
+                <span class="password-toggle" onclick="togglePassword('login-password', this)">
+                    Show
+                </span>
+            </div>
+            
+            <button type="submit">Login</button>
+        </form>
+        <p class="footer-text">New user? <a href="{{ url_for('register') }}">Register Here</a></p>
+    </div>
+
+    <script>
+        function togglePassword(fieldId, element) {
+            const passwordField = document.getElementById(fieldId);
+            if (passwordField.type === "password") {
+                passwordField.type = "text";
+                element.innerText = "Hide";
+            } else {
+                passwordField.type = "password";
+                element.innerText = "Show";
+            }
+        }
+    </script>
+</body>
+</html>
+
+
+
+<!-- <!DOCTYPE html>
+<html>
+<head>
+    <title>Login</title>
+    <style>
+        /* General Styles for the exact card look */
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif; 
+            margin: 0; 
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .auth-card { 
+            width: 100%; 
+            max-width: 420px;
+            padding: 50px 45px; 
+            background-color: #ffffff; 
+            border-radius: 12px; 
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3), 0 4px 12px rgba(0, 0, 0, 0.1); 
+        }
+        h2 { 
+            color: #1a202c; 
+            border-bottom: 3px solid #2563eb; 
+            padding-bottom: 18px; 
+            margin-bottom: 36px; 
+            text-align: center; 
+            font-weight: 700;
+            font-size: 28px;
+            letter-spacing: -0.5px;
+        }
+        
+        /* Style for the Logo Container and Image */
+        .logo-container {
+            text-align: center;
+            margin-bottom: 20px; /* Space above the heading */
+        }
+        .college-logo {
+            max-width: 90px; /* Slightly larger logo */
+            height: auto;
+        }
+        
+        /* Input and Button Styles */
+        input { 
+            display: block; 
+            width: 100%; 
+            padding: 15px 18px; 
+            margin-bottom: 22px; 
+            border: 2px solid #d1d5db; 
+            border-radius: 8px; 
+            box-sizing: border-box; 
+            font-size: 15px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            background-color: #f9fafb;
+        }
+        input:focus {
+            outline: none;
+            border-color: #2563eb;
+            background-color: #ffffff;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        }
+        input::placeholder {
+            color: #9ca3af;
+        }
+        button { 
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            color: white; 
+            padding: 16px; 
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            width: 100%; 
+            font-size: 17px;
+            font-weight: 600;
+            transition: all 0.3s ease; 
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+            font-family: inherit;
+        }
+        button:hover { 
+            background: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.5);
+        }
+        button:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);
+        }
+        
+        /* Utility and Error Styles */
+        .error { 
+            color: #dc2626; 
+            text-align: center; 
+            margin-bottom: 20px;
+            padding: 14px;
+            background-color: #bce4e2;
+            border-left: 4px solid #dc2626;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .password-container { 
+            position: relative; 
+            margin-bottom: 22px; 
+        }
+        .password-toggle { 
+            position: absolute; 
+            right: 18px; 
+            top: 16px; 
+            cursor: pointer; 
+            user-select: none; 
+            font-size: 14px; 
+            color: #2563eb;
+            font-weight: 600;
+            transition: color 0.2s ease;
+        }
+        .password-toggle:hover {
+            color: #1d4ed8;
+        }
+        a { 
+            color: #2563eb; 
+            text-decoration: none; 
+            font-weight: 600;
+            transition: color 0.2s ease;
+            border-bottom: 2px solid transparent;
+        }
+        a:hover {
+            color: #1d4ed8;
+            border-bottom: 2px solid #1d4ed8;
+        }
+        .footer-text {
+            text-align: center;
+            margin-top: 28px; 
+            font-size: 15px;
+            color: #6b7280;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-card">
+        <div class="logo-container">
+            <img src="{{ url_for('static', filename='vit_logo.jpg') }}" alt="College Logo" class="college-logo">
+        </div>
+        
+        <h2>VIT Grievance Login</h2>
+        {% if error %}<p class="error">{{ error }}</p>{% endif %}
+        <form method="POST">
+            <input type="email" name="email" placeholder="Email (@vit.edu)" required>
+            
+            <div class="password-container">
+                <input type="password" id="login-password" name="password" placeholder="Password" required>
+                <span class="password-toggle" onclick="togglePassword('login-password', this)">
+                    Show
+                </span>
+            </div>
+            
+            <button type="submit">Login</button>
+        </form>
+        <p class="footer-text">New user? <a href="{{ url_for('register') }}">Register Here</a></p>
+    </div>
+
+    <script>
+        function togglePassword(fieldId, element) {
+            const passwordField = document.getElementById(fieldId);
+            if (passwordField.type === "password") {
+                passwordField.type = "text";
+                element.innerText = "Hide";
+            } else {
+                passwordField.type = "password";
+                element.innerText = "Show";
+            }
+        }
+    </script>
+</body>
+</html> -->
+
+
+
+<!-- <!DOCTYPE html>
+<html>
+<head>
+    <title>Login</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; background-color: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .form-container { width: 100%; max-width: 400px; padding: 30px; background-color: #ffffff; border-radius: 12px; box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1); }
+        h2 { color: #007bff; border-bottom: 2px solid #007bff; padding-bottom: 10px; margin-bottom: 25px; text-align: center; }
+        input { display: block; width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #ced4da; border-radius: 5px; box-sizing: border-box; }
+        button { background: #007bff; color: white; padding: 12px; border: none; border-radius: 5px; cursor: pointer; width: 100%; font-size: 16px; transition: background-color 0.3s; }
+        button:hover { background-color: #0056b3; }
+        .error { color: red; text-align: center; }
+        .password-container { position: relative; margin-bottom: 15px; } 
+        .password-toggle { position: absolute; right: 10px; top: 12px; cursor: pointer; user-select: none; font-size: 0.9em; color: #6c757d; }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h2>Student Grievance System Login</h2>
+        {% if error %}<p class="error">{{ error }}</p>{% endif %}
+        <form method="POST">
+            <input type="email" name="email" placeholder="Email (@vit.edu)" required>
+            
+            <div class="password-container">
+                <input type="password" id="login-password" name="password" placeholder="Password" required>
+                <span class="password-toggle" onclick="togglePassword('login-password', this)">
+                    Show
+                </span>
+            </div>
+            
+            <button type="submit">Login</button>
+        </form>
+        <p style="text-align:center;margin-top:20px;">New user? <a href="{{ url_for('register') }}">Register Here</a></p>
+    </div>
+
+    <script>
+        function togglePassword(fieldId, element) {
+            const passwordField = document.getElementById(fieldId);
+            if (passwordField.type === "password") {
+                passwordField.type = "text";
+                element.innerText = "Hide";
+            } else {
+                passwordField.type = "password";
+                element.innerText = "Show";
+            }
+        }
+    </script>
+</body>
+</html> -->
+
+
+<!-- <!DOCTYPE html>
+<html>
+<head><title>Login</title><style>
+    body{font-family:Arial;margin:40px;background:#f8f9fa;}
+    form{background:#fff;padding:30px;border-radius:10px;box-shadow:0 4px 8px rgba(0,0,0,0.1);max-width:400px;margin:auto;}
+    input{display:block;width:100%;padding:10px;margin-bottom:15px;border:1px solid #ced4da;border-radius:5px;}
+    button{background:#007bff;color:white;padding:12px;border:none;border-radius:5px;cursor:pointer;width:100%;}
+    .error{color:red;}
+    .password-container { position: relative; margin-bottom: 15px; } /* New container for toggle */
+    .password-toggle { position: absolute; right: 10px; top: 12px; cursor: pointer; user-select: none; font-size: 0.9em; color: #6c757d; }
+</style></head>
+<body>
+    <h2>Student Grievance System Login</h2>
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+    <form method="POST">
+        <input type="email" name="email" placeholder="Email (@vit.edu)" required>
+        
+        <div class="password-container">
+            <input type="password" id="login-password" name="password" placeholder="Password" required>
+            <span class="password-toggle" onclick="togglePassword('login-password', this)">
+                Show
+            </span>
+        </div>
+        
+        <button type="submit">Login</button>
+    </form>
+    <p style="text-align:center;margin-top:20px;">New user? <a href="{{ url_for('register') }}">Register Here</a></p>
+
+    <script>
+        function togglePassword(fieldId, element) {
+            const passwordField = document.getElementById(fieldId);
+            if (passwordField.type === "password") {
+                passwordField.type = "text";
+                element.innerText = "Hide";
+            } else {
+                passwordField.type = "password";
+                element.innerText = "Show";
+            }
+        }
+    </script>
+</body>
+</html> -->

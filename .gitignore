@@ -1,0 +1,49 @@
+# =====================
+# Python
+# =====================
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pdb
+
+# =====================
+# Virtual Environments
+# =====================
+venv/
+env/
+
+# =====================
+# Environment Variables
+# =====================
+.env
+.env.*
+!.env.example
+
+# =====================
+# Database
+# =====================
+instance/
+*.db
+*.sqlite3
+
+# =====================
+# Logs & Caches
+# =====================
+*.log
+*.pid
+*.seed
+*.bak
+
+# =====================
+# Editor / System
+# =====================
+.vscode/
+.DS_Store
+Thumbs.db
+
+# =====================
+# User Content
+# =====================
+uploads/
+celerybeat-schedule

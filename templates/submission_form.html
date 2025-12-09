@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Submit Complaint</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif; 
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+
+        .form-container { 
+            width: 100%; 
+            max-width: 650px; 
+            padding: 35px 40px 30px; 
+            background-color: #eae9e9; 
+            border-radius: 12px; 
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3), 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        /* --- LOGO & HEADER ALIGNMENT (CRITICAL) --- */
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 8px; /* Adjusted spacing */
+            padding-bottom: 14px;
+            border-bottom: 3px solid #2563eb;
+        }
+        .college-logo-small {
+            width: 45px; /* Size adjustment for inline display */
+            height: auto;
+        }
+        h2 { 
+            color: #1a202c;
+            margin: 0; /* Override default margin */
+            flex-grow: 1; /* Allows text to take available space */
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        /* --- END HEADER FIX --- */
+
+
+        .subtitle {
+            color: #6b7280;
+            font-size: 14px;
+            margin-bottom: 28px;
+            line-height: 1.5;
+            font-weight: 400;
+        }
+
+        .back-link {
+            position: absolute;
+            top: 35px;
+            right: 40px;
+            color: #f8f8f8;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%); 
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .back-link:hover {
+            background-color: #2563eb;
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        form {
+            margin-top: 20px;
+        }
+
+        label {
+            display: block;
+            color: #374151;
+            font-weight: 600;
+            margin-bottom: 8px;
+            margin-top: 6px;
+            font-size: 14px;
+            letter-spacing: 0.2px;
+        }
+
+        label::after {
+            content: ' *';
+            color: #dc2626;
+            font-weight: 700;
+        }
+
+        label[for="attachment"]::after {
+            content: ' (Optional)';
+            color: #6b7280;
+            font-weight: 400;
+            font-size: 12px;
+        }
+
+        input[type="text"], 
+        input[type="file"], 
+        textarea { 
+            display: block; 
+            width: 100%; 
+            padding: 12px 14px; 
+            margin-bottom: 18px; 
+            border: 2px solid #d1d5db; 
+            border-radius: 8px; 
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            background-color: #f9fafb;
+            color: #1a202c;
+            font-weight: 400;
+        }
+
+        input[type="text"]:focus, 
+        textarea:focus { 
+            outline: none;
+            border-color: #2563eb;
+            background-color: #ffffff;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        }
+
+        input[type="file"] {
+            padding: 12px 14px;
+            cursor: pointer;
+            background-color: #f9fafb;
+            border: 2px dashed #d1d5db;
+            color: #6b7280;
+            font-size: 13px;
+        }
+
+        input[type="file"]:hover {
+            border-color: #2563eb;
+            background-color: #eff6ff;
+        }
+
+        input[type="file"]:focus {
+            outline: none;
+            border-color: #2563eb;
+            border-style: solid;
+            background-color: #ffffff;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        button { 
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            color: white; 
+            padding: 14px 20px; 
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            width: 100%; 
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+            margin-top: 6px;
+        }
+
+        button:hover { 
+            background: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.5);
+        }
+
+        button:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);
+        }
+
+        /* Custom file input styling */
+        input[type="file"]::file-selector-button {
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            color: #2563eb;
+            border: 1.5px solid #bfdbfe;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            margin-right: 12px;
+            transition: all 0.3s ease;
+        }
+
+        input[type="file"]::file-selector-button:hover {
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            color: #ffffff;
+            border-color: #2563eb;
+        }
+
+        /* Placeholder styling */
+        input::placeholder,
+        textarea::placeholder {
+            color: #9ca3af;
+            font-weight: 400;
+        }
+
+        /* Info text styling */
+        .info-text {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: -14px;
+            margin-bottom: 18px;
+            display: block;
+            line-height: 1.4;
+            font-style: italic;
+        }
+
+        /* Form section spacing */
+        .form-section {
+            margin-bottom: 22px;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            body {
+                padding: 25px 15px;
+            }
+
+            .form-container {
+                padding: 35px 28px 30px;
+            }
+
+            h2 {
+                font-size: 22px;
+                margin-bottom: 8px;
+                padding-bottom: 12px;
+            }
+
+            .back-link {
+                position: static;
+                display: inline-block;
+                margin-top: 20px;
+                text-align: center;
+                width: 100%;
+            }
+
+            input[type="text"], 
+            input[type="file"], 
+            textarea {
+                padding: 12px 14px;
+            }
+
+            button {
+                padding: 14px 18px;
+            }
+
+            textarea {
+                min-height: 90px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .form-container {
+                padding: 30px 22px 28px;
+            }
+
+            h2 {
+                font-size: 20px;
+            }
+
+            .subtitle {
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <div class="header-content">
+            <img src="{{ url_for('static', filename='vit_logo.jpg') }}" alt="College Logo" class="college-logo-small">
+            <h2>Submit New Grievance</h2>
+        </div>
+        
+        <p class="subtitle">Your complaint will be added to the **FIFO Queue** and processed asynchronously.</p>
+        
+        <a href="{{ url_for('student_dashboard') }}" class="back-link">← Back to Dashboard</a>
+        
+        <form method="POST" action="{{ url_for('submit_complaint') }}" enctype="multipart/form-data">
+            
+            <div class="form-section">
+                <label for="title">Complaint Title</label>
+                <input type="text" id="title" name="title" required placeholder="Brief summary of your grievance">
+            </div>
+
+            <div class="form-section">
+                <label for="description">Detailed Description</label>
+                <textarea id="description" name="description" required placeholder="Provide comprehensive details about your complaint"></textarea>
+            </div>
+
+            <div class="form-section">
+                <label for="attachment">Supporting Documentation</label>
+                <input type="file" id="attachment" name="attachment" accept="image/*,.pdf">
+                <span class="info-text">Accepted formats: Images (JPG, PNG) or PDF • Max size: 5MB</span>
+            </div>
+
+            <button type="submit">Submit Complaint</button>
+        </form>
+    </div>
+</body>
+</html>
+
+
+
+<!-- <!DOCTYPE html>
+<html>
+<head>
+    <title>Submit Complaint</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+
+        .form-container { 
+            width: 100%; 
+            max-width: 650px; 
+            padding: 35px 40px 30px; 
+            background-color: #ffffff; 
+            border-radius: 12px; 
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3), 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        h2 { 
+            color: #1a202c;
+            border-bottom: 3px solid #2563eb; 
+            padding-bottom: 14px; 
+            margin-bottom: 8px;
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            color: #6b7280;
+            font-size: 14px;
+            margin-bottom: 28px;
+            line-height: 1.5;
+            font-weight: 400;
+        }
+
+        .back-link {
+            position: absolute;
+            top: 35px;
+            right: 40px;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            background-color: #eff6ff;
+        }
+
+        .back-link:hover {
+            background-color: #2563eb;
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        form {
+            margin-top: 20px;
+        }
+
+        label {
+            display: block;
+            color: #374151;
+            font-weight: 600;
+            margin-bottom: 8px;
+            margin-top: 6px;
+            font-size: 14px;
+            letter-spacing: 0.2px;
+        }
+
+        label::after {
+            content: ' *';
+            color: #dc2626;
+            font-weight: 700;
+        }
+
+        label[for="attachment"]::after {
+            content: ' (Optional)';
+            color: #6b7280;
+            font-weight: 400;
+            font-size: 12px;
+        }
+
+        input[type="text"], 
+        input[type="file"], 
+        textarea { 
+            display: block; 
+            width: 100%; 
+            padding: 12px 14px; 
+            margin-bottom: 18px; 
+            border: 2px solid #d1d5db; 
+            border-radius: 8px; 
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            background-color: #f9fafb;
+            color: #1a202c;
+            font-weight: 400;
+        }
+
+        input[type="text"]:focus, 
+        textarea:focus { 
+            outline: none;
+            border-color: #2563eb;
+            background-color: #ffffff;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        }
+
+        input[type="file"] {
+            padding: 12px 14px;
+            cursor: pointer;
+            background-color: #f9fafb;
+            border: 2px dashed #d1d5db;
+            color: #6b7280;
+            font-size: 13px;
+        }
+
+        input[type="file"]:hover {
+            border-color: #2563eb;
+            background-color: #eff6ff;
+        }
+
+        input[type="file"]:focus {
+            outline: none;
+            border-color: #2563eb;
+            border-style: solid;
+            background-color: #ffffff;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        button { 
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            color: white; 
+            padding: 14px 20px; 
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            width: 100%; 
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+            margin-top: 6px;
+        }
+
+        button:hover { 
+            background: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.5);
+        }
+
+        button:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);
+        }
+
+        /* Custom file input styling */
+        input[type="file"]::file-selector-button {
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            color: #2563eb;
+            border: 1.5px solid #bfdbfe;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            margin-right: 12px;
+            transition: all 0.3s ease;
+        }
+
+        input[type="file"]::file-selector-button:hover {
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            color: #ffffff;
+            border-color: #2563eb;
+        }
+
+        /* Placeholder styling */
+        input::placeholder,
+        textarea::placeholder {
+            color: #9ca3af;
+            font-weight: 400;
+        }
+
+        /* Info text styling */
+        .info-text {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: -14px;
+            margin-bottom: 18px;
+            display: block;
+            line-height: 1.4;
+            font-style: italic;
+        }
+
+        /* Form section spacing */
+        .form-section {
+            margin-bottom: 22px;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            body {
+                padding: 25px 15px;
+            }
+
+            .form-container {
+                padding: 35px 28px 30px;
+            }
+
+            h2 {
+                font-size: 22px;
+                margin-bottom: 8px;
+                padding-bottom: 12px;
+            }
+
+            .back-link {
+                position: static;
+                display: inline-block;
+                margin-top: 20px;
+                text-align: center;
+                width: 100%;
+            }
+
+            input[type="text"], 
+            input[type="file"], 
+            textarea {
+                padding: 12px 14px;
+            }
+
+            button {
+                padding: 14px 18px;
+            }
+
+            textarea {
+                min-height: 90px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .form-container {
+                padding: 30px 22px 28px;
+            }
+
+            h2 {
+                font-size: 20px;
+            }
+
+            .subtitle {
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h2>Submit New Grievance</h2>
+        <p class="subtitle">Your complaint will be added to the queue and processed by our team.</p>
+        
+        <a href="{{ url_for('student_dashboard') }}" class="back-link">← Back to Dashboard</a>
+        
+        <form method="POST" action="{{ url_for('submit_complaint') }}" enctype="multipart/form-data">
+            
+            <div class="form-section">
+                <label for="title">Complaint Title</label>
+                <input type="text" id="title" name="title" required placeholder="Brief summary of your grievance">
+            </div>
+
+            <div class="form-section">
+                <label for="description">Detailed Description</label>
+                <textarea id="description" name="description" required placeholder="Provide comprehensive details about your complaint"></textarea>
+            </div>
+
+            <div class="form-section">
+                <label for="attachment">Supporting Documentation</label>
+                <input type="file" id="attachment" name="attachment" accept="image/*,.pdf">
+                <span class="info-text">Accepted formats: Images (JPG, PNG) or PDF • Max size: 5MB</span>
+            </div>
+
+            <button type="submit">Submit Complaint</button>
+        </form>
+    </div>
+</body>
+</html> -->

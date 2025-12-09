@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Dashboard</title>
+    <style>
+        /* General Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif; 
+            margin: 0; 
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        
+        .container { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            padding: 45px 50px; 
+            background-color: #eae9e9; 
+            border-radius: 12px; 
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3), 0 4px 12px rgba(0, 0, 0, 0.1); 
+            position: relative; /* CRITICAL for absolute positioning */
+        }
+
+        /* --- HEADER STRUCTURE FIX --- */
+        .top-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 18px;
+            margin-bottom: 30px;
+            border-bottom: 3px solid #2563eb;
+        }
+
+        .header-title-content {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-grow: 1;
+        }
+        
+        .college-logo-small {
+            width: 55px; 
+            height: auto;
+        }
+
+        h2 { 
+            color: #1a202c; 
+            margin: 0; 
+            font-weight: 700;
+            font-size: 32px;
+            letter-spacing: -0.5px;
+        }
+        
+        /* --- CHATBOT STYLES --- */
+        .sidebar {
+        /* CRITICAL: Enable flex column for the chat window */
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        /* --- FLOATING CHATBUBBLE STYLES (NEW) --- */
+        /* Floating chat button */
+        #chat-bubble {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+            z-index: 999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        #chat-bubble:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.4);
+        }
+
+        #chat-icon-container {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 999;
+        }
+
+        /* Dark overlay that covers the page */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            display: none;
+        }
+
+        .modal-overlay.active {
+            display: block;
+        }
+
+        /* Main chat modal window - LARGER SIZE */
+        #chat-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80%;
+            max-width: 900px;
+            height: 85vh;
+            background-color: #eae9e9;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3), 0 4px 12px rgba(0, 0, 0, 0.1);
+            display: none;
+            flex-direction: column;
+            z-index: 1001;
+            overflow: hidden;
+        }
+
+        #chat-popup.active {
+            display: flex;
+        }
+
+        /* Chat header */
+        #chat-header {
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            color: #ffffff;
+            padding: 18px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 700;
+            font-size: 20px;
+            letter-spacing: -0.5px;
+            border-bottom: 3px solid #1e40af;
+        }
+
+        /* student_dashboard.html (Add these styles to the existing <style> block) */
+
+        #chat-header-content {
+            display: flex;
+            align-items: center; /* Vertically center icon and text */
+            gap: 10px; /* Space between logo and text */
+        }
+
+        #chat-logo {
+            font-size: 20px; /* Size for a symbolic logo/emoji */
+            line-height: 1;
+            color: #ffc107; /* Yellow/Gold color for distinction */
+        }
+
+        #chat-header button {
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            color: #ffffff;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 4px 12px;
+            border-radius: 6px;
+            line-height: 1;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        #chat-header button:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        /* Chat body */
+        #chat-box {
+            flex-grow: 1;
+            padding: 25px;
+            overflow-y: auto;
+            background-color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        #chat-box::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        #chat-box::-webkit-scrollbar-track {
+            background: #f9fafb;
+            border-radius: 10px;
+        }
+
+        #chat-box::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 10px;
+        }
+
+        #chat-box::-webkit-scrollbar-thumb:hover {
+            background: #9ca3af;
+        }
+
+        /* Messages */
+        .message-user,
+        .message-bot {
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            max-width: 75%;
+            word-wrap: break-word;
+            font-size: 15px;
+            line-height: 1.5;
+            font-weight: 400;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            transition: all 0.2s ease;
+        }
+
+        .message-user:hover,
+        .message-bot:hover {
+            transform: scale(1.01);
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+        }
+
+        .message-bot {
+            background-color: #f9fafb;
+            color: #374151;
+            align-self: flex-start;
+            border: 1px solid #e5e7eb;
+        }
+
+        .message-user {
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            color: #ffffff;
+            align-self: flex-end;
+            margin-left: auto;
+            font-weight: 500;
+        }
+
+        /* Chat input container */
+        #chat-input-container {
+            display: flex;
+            padding: 20px;
+            border-top: 2px solid #e5e7eb;
+            background-color: #f9fafb;
+            gap: 12px;
+        }
+
+        #chat-input {
+            flex-grow: 1;
+            border: 2px solid #d1d5db;
+            background-color: #ffffff;
+            color: #374151;
+            border-radius: 10px;
+            padding: 14px 18px;
+            font-size: 15px;
+            outline: none;
+            transition: all 0.3s ease;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+        }
+
+        #chat-input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        }
+
+        #chat-input::placeholder {
+            color: #9ca3af;
+        }
+
+        #send-button {
+            border: none;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 14px 24px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+            min-width: 100px;
+        }
+
+        #send-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
+        }
+
+        #send-button:active {
+            transform: translateY(0);
+        }
+
+        #send-button:disabled {
+            background: linear-gradient(135deg, #9ca3af 0%, #6b7280 100%);
+            cursor: not-allowed;
+            opacity: 0.6;
+            box-shadow: none;
+        }
+
+        /* Empty state styling */
+        .chat-empty-state {
+            text-align: center;
+            color: #6b7280;
+            font-style: italic;
+            padding: 40px 20px;
+            font-size: 15px;
+        }
+
+        /* Typing indicator */
+        .typing-indicator {
+            background-color: #f9fafb;
+            color: #6b7280;
+            padding: 12px 16px;
+            border-radius: 10px;
+            max-width: 75px;
+            align-self: flex-start;
+            border: 1px solid #e5e7eb;
+            font-style: italic;
+            font-size: 14px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            #chat-popup {
+                width: 95%;
+                height: 90vh;
+                max-width: none;
+            }
+            
+            #chat-header {
+                padding: 15px;
+                font-size: 18px;
+            }
+            
+            #chat-box {
+                padding: 15px;
+            }
+            
+            .message-user,
+            .message-bot {
+                max-width: 85%;
+                font-size: 14px;
+            }
+            
+            #chat-input-container {
+                padding: 15px;
+            }
+            
+            #send-button {
+                padding: 12px 20px;
+                min-width: 80px;
+            }
+        }
+
+        /* Animation for modal appearance */
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -45%);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, -50%);
+            }
+        }
+
+        #chat-popup.active {
+            animation: slideUp 0.3s ease;
+        }
+
+        /* --- LOGOUT BUTTON STYLING (Subtle Top-Right) --- */
+        .logout-link-bar a {
+            color: #9ca3af; /* Grey text */
+            text-decoration: none; 
+            font-weight: 500;
+            font-size: 15px;
+            padding: 10px 15px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            background-color: #f3f4f6;
+        }
+
+        .logout-link-bar a:hover {
+            color: #dc2626; /* Subtle red on hover */
+            background-color: #fef2f2;
+        }
+        /* --- END HEADER STRUCTURE FIX --- */
+
+
+        h3 {
+            color: #374151;
+            font-size: 22px;
+            font-weight: 600;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            letter-spacing: -0.3px;
+        }
+        
+        /* Navigation Links (Submit Button) */
+        .nav-links {
+            display: flex;
+            gap: 25px;
+            margin-bottom: 30px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        /* Style for SUBMIT New Complaint Link (Primary Action) */
+        .nav-links .submit-link { 
+            color: #ffffff; 
+            text-decoration: none; 
+            font-weight: 600;
+            font-size: 15px;
+            padding: 10px 20px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%); 
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+        
+        .nav-links .submit-link:hover {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
+        }
+        
+        /* Message Alert */
+        .message { 
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            color: #1e40af; 
+            padding: 18px 24px; 
+            border-radius: 10px; 
+            margin-bottom: 30px;
+            border-left: 5px solid #2563eb;
+            font-weight: 500;
+            font-size: 15px;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.15);
+        }
+
+        /* FLEXBOX LAYOUT for Content and Sidebar */
+        .dashboard-layout {
+            display: flex;
+            gap: 30px; 
+        }
+        .main-content {
+            flex-basis: 75%; 
+            min-width: 0;
+        }
+        .sidebar {
+            flex-basis: 25%; 
+            padding: 20px;
+            background-color: #fde7d2; 
+            border-radius: 10px;
+            height: fit-content;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.1);
+        }
+        .sidebar h4 {
+            color: #1e40af;
+            border-bottom: 2px dashed #b8daff;
+            padding-bottom: 5px;
+            margin-top: 15px;
+            font-size: 18px;
+        }
+        .sidebar p {
+            font-size: 0.9em;
+            line-height: 1.5;
+            color: #555;
+        }
+        
+        /* Table Styles */
+        table { 
+            width: 100%; 
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 25px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+        
+        th, td { 
+            padding: 16px 20px; 
+            text-align: left; 
+            font-size: 15px;
+        }
+        
+        th { 
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            color: #ffffff;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 13px;
+        }
+        
+        td {
+            border-bottom: 1px solid #e5e7eb;
+            color: #374151;
+            background-color: #ffffff;
+        }
+        
+        tbody tr {
+            transition: all 0.2s ease;
+        }
+        
+        tbody tr:hover {
+            background-color: #f9fafb;
+            transform: scale(1.005);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            color: #6b7280;
+            font-style: italic;
+            padding: 40px 20px;
+            background-color: #ffffff;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 992px) {
+             .dashboard-layout {
+                flex-direction: column;
+            }
+            .main-content, .sidebar {
+                flex-basis: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        
+        <div class="top-header-bar">
+            <div class="header-title-content">
+                <img src="{{ url_for('static', filename='vit_logo.jpg') }}" alt="VIT Logo" class="college-logo-small">
+                <h2>Welcome, {{ current_user.name }}! (Student Dashboard)</h2>
+            </div>
+
+            <div class="logout-link-bar">
+                <a href="{{ url_for('logout') }}">🚪 Logout</a>
+            </div>
+        </div>
+        
+        <div class="nav-links">
+            <a href="{{ url_for('submit_complaint') }}" class="submit-link">📝 Submit New Complaint</a>
+        </div>
+        
+        {% if message %}<div class="message">{{ message }}</div>{% endif %}
+
+        <div class="dashboard-layout">
+            
+            <div class="main-content">
+                <h3>My Submitted Complaints</h3>
+                <p style="color: #6b7280; font-style: italic;">This view uses the **Hash Map** (`student_id`) to retrieve your personal records quickly.</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Title</th>
+                            <th>Status</th>
+                            <th>Submitted On</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for complaint in complaints %}
+                        <tr>
+                            <td><strong>#{{ complaint.complaint_id }}</strong></td>
+                            <td>{{ complaint.title }}</td>
+                            <td>
+                                {% if complaint.status != 'Linked Duplicate' %}
+                                    {{ complaint.status }}
+                                {% else %}
+                                    <span title="This complaint has been marked as a duplicate and linked to another complaint.">🔗 Linked Duplicate</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if complaint.submission_date %}
+                                    {{ format_ist(complaint.submission_date) }}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% if not complaints %}
+                        <tr>
+                            <td colspan="4" class="empty-state">No complaints submitted yet. Click "Submit New Complaint" to get started.</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="sidebar">
+                <h4>Our Vision</h4>
+                <p>"To be globally acclaimed Institute in Technical Education and Research for holistic Socio-economic development".</p>
+
+                <h4>Our Mission</h4>
+                <p>To ensure that 100% students are employable and employed in Industry, Higher Studies, become Entrepreneurs, Civil / Defense Services / Govt. Jobs and other areas like Sports and Theatre.</p>
+            </div>
+        </div>
+    </div>
+    <div id="chat-icon-container">
+        <div id="chat-bubble" onclick="toggleChat()">💬</div>
+    </div>
+
+    <div id="chat-popup">
+        <div id="chat-header">
+            <div id="chat-header-content"></span> AI Support Assistant
+            </div>
+            <button onclick="toggleChat()">x</button>
+        </div>
+        <div id="chat-box">
+            <div class="message-bot">Hello {{ student.name }}. How can I assist you with your inquiry or complaint status?</div>
+            {% for msg in chat_history %}
+                <div class="message-{{ msg.role }}">{{ msg.text }}</div>
+            {% endfor %}
+        </div>
+        <div id="chat-input-container">
+            <input type="text" id="chat-input" placeholder="Ask about status or resources...">
+            <button id="send-button" onclick="sendMessage()">➤</button>
+        </div>
+    </div>
+    <script>
+        function toggleChat() {
+            const popup = document.getElementById('chat-popup');
+            const icon = document.getElementById('chat-bubble');
+            
+            if (popup.style.display === 'flex') {
+                popup.style.display = 'none';
+                icon.style.display = 'flex';
+            } else {
+                popup.style.display = 'flex';
+                icon.style.display = 'none';
+                // Scroll to bottom on opening
+                const chatBox = document.getElementById('chat-box');
+                chatBox.scrollTop = chatBox.scrollHeight; 
+            }
+        }
+        
+        function renderMessage(role, text) {
+            const chatBox = document.getElementById('chat-box');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message-${role}`;
+            msgDiv.innerText = text;
+            chatBox.appendChild(msgDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function sendMessage() {
+            const inputField = document.getElementById('chat-input');
+            const message = inputField.value.trim();
+
+            if (message === "") return;
+
+            renderMessage('user', message);
+            inputField.value = '';
+
+            // 2. Send message to Flask API
+            fetch('{{ url_for("chat_api") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ message: message })
+            })
+            .then(response => response.json())
+            .then(data => {
+                // 3. Render Bot Response
+                renderMessage('bot', data.response);
+            })
+            .catch(error => {
+                console.error('Chat API Error:', error);
+                renderMessage('bot', 'Error: Could not connect to the support system.');
+            });
+        }
+        
+        // Event listeners
+        document.getElementById('chat-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+        
+        // Initial scroll down when page loads
+        window.onload = function() {
+            const chatBox = document.getElementById('chat-box');
+            chatBox.scrollTop = chatBox.scrollHeight;
+            // Hide popup and show icon initially
+            document.getElementById('chat-popup').style.display = 'none';
+            document.getElementById('chat-bubble').style.display = 'flex';
+        };
+    </script>
+</body>
+</html>
+
+
+<!-- <!DOCTYPE html>
+<html>
+<head>
+    <title>Student Dashboard</title>
+    <style>
+        /* General Styles */
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif; 
+            margin: 0; 
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        
+        .container { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            padding: 45px 50px; 
+            background-color: #eae9e9; 
+            border-radius: 12px; 
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3), 0 4px 12px rgba(0, 0, 0, 0.1); 
+            position: relative;
+        }
+        
+        /* --- HEADER & LOGO ALIGNMENT (CRITICAL FIX) --- */
+        h2 { 
+            display: flex; /* Enables flexbox for content inside <h2> */
+            align-items: center; /* Vertically centers logo with text */
+            color: #1a202c; 
+            border-bottom: 3px solid #2563eb; 
+            padding-bottom: 18px; 
+            margin-bottom: 30px;
+            font-weight: 700;
+            font-size: 32px;
+            letter-spacing: -0.5px;
+            gap: 15px; /* Space between logo and text */
+        }
+        
+        .college-logo-small {
+            width: 55px; /* Size adjustment for inline display */
+            height: auto;
+        }
+        /* --- END HEADER FIX --- */
+        
+        h3 {
+            color: #374151;
+            font-size: 22px;
+            font-weight: 600;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            letter-spacing: -0.3px;
+        }
+        
+        /* Navigation Links */
+        .nav-links {
+            display: flex;
+            gap: 25px;
+            margin-bottom: 30px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid #ebe5e5;
+        }
+        
+        .nav-links a { 
+            color: #001e60; 
+            text-decoration: none; 
+            font-weight: 600;
+            font-size: 15px;
+            padding: 10px 20px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            background-color: #fad8d8;
+        }
+        
+        .nav-links a:hover {
+            background-color: #2563eb;
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+        
+        /* Message Alert */
+        .message { 
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            color: #1e40af; 
+            padding: 18px 24px; 
+            border-radius: 10px; 
+            margin-bottom: 30px;
+            border-left: 5px solid #2563eb;
+            font-weight: 500;
+            font-size: 15px;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.15);
+        }
+
+        /* FLEXBOX LAYOUT for Content and Sidebar */
+        .dashboard-layout {
+            display: flex;
+            gap: 30px; 
+        }
+        .main-content {
+            flex-basis: 75%; 
+            min-width: 0;
+        }
+        .sidebar {
+            flex-basis: 25%; 
+            padding: 20px;
+            background-color: #fde7d2; 
+            border-radius: 10px;
+            height: fit-content;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.1);
+        }
+        .sidebar h4 {
+            color: #1e40af;
+            border-bottom: 2px dashed #b8daff;
+            padding-bottom: 5px;
+            margin-top: 15px;
+            font-size: 18px;
+        }
+        .sidebar p {
+            font-size: 0.9em;
+            line-height: 1.5;
+            color: #555;
+        }
+        
+        /* Table Styles */
+        table { 
+            width: 100%; 
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 25px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+        
+        th, td { 
+            padding: 16px 20px; 
+            text-align: left; 
+            font-size: 15px;
+        }
+        
+        th { 
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            color: #ffffff;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 13px;
+        }
+        
+        td {
+            border-bottom: 1px solid #e5e7eb;
+            color: #374151;
+            background-color: #ffffff;
+        }
+        
+        tbody tr {
+            transition: all 0.2s ease;
+        }
+        
+        tbody tr:hover {
+            background-color: #f9fafb;
+            transform: scale(1.005);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            color: #6b7280;
+            font-style: italic;
+            padding: 40px 20px;
+            background-color: #ffffff;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 992px) {
+             .dashboard-layout {
+                flex-direction: column;
+            }
+            .main-content, .sidebar {
+                flex-basis: 100%;
+            }
+            .header-logo {
+                top: 20px;
+                width: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        
+        <h2>
+            <img src="{{ url_for('static', filename='vit_logo.jpg') }}" alt="VIT Logo" class="college-logo-small">
+            Welcome, {{ current_user.name }}! (Student Dashboard)
+        </h2>
+        
+        <div class="nav-links">
+            <a href="{{ url_for('submit_complaint') }}">📝 Submit New Complaint</a>
+            <a href="{{ url_for('logout') }}">🚪 Logout</a>
+        </div>
+        
+        {% if message %}<div class="message">{{ message }}</div>{% endif %}
+
+        <div class="dashboard-layout">
+            
+            <div class="main-content">
+                <h3>My Submitted Complaints</h3>
+                <p style="color: #6b7280; font-style: italic;">This view uses the **Hash Map** (`student_id`) to retrieve your personal records quickly.</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Title</th>
+                            <th>Status</th>
+                            <th>Submitted On</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for complaint in complaints %}
+                        <tr>
+                            <td><strong>#{{ complaint.complaint_id }}</strong></td>
+                            <td>{{ complaint.title }}</td>
+                            <td>{{ complaint.status }}</td>
+                            <td>
+                                {% if complaint.submission_date %}
+                                    {{ format_ist(complaint.submission_date) }}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% if not complaints %}
+                        <tr>
+                            <td colspan="4" class="empty-state">No complaints submitted yet. Click "Submit New Complaint" to get started.</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="sidebar">
+                <h4>Our Vision</h4>
+                <p>"To be globally acclaimed Institute in Technical Education and Research for holistic Socio-economic development".</p>
+
+                <h4>Our Mission</h4>
+                <p>To ensure that 100% students are employable and employed in Industry, Higher Studies, become Entrepreneurs, Civil / Defense Services / Govt. Jobs and other areas like Sports and Theatre.</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html> -->
+
+
+
+
+<!-- <!DOCTYPE html>
+<html>
+<head>
+    <title>Student Dashboard</title>
+    <style>
+        /* General Styles */
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif; 
+            margin: 0; 
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        
+        .container { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            padding: 45px 50px; 
+            background-color: #ffffff; 
+            border-radius: 12px; 
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3), 0 4px 12px rgba(0, 0, 0, 0.1); 
+        }
+        
+        /* Header Styles */
+        h2 { 
+            color: #1a202c; 
+            border-bottom: 3px solid #2563eb; 
+            padding-bottom: 18px; 
+            margin-bottom: 30px;
+            font-weight: 700;
+            font-size: 32px;
+            letter-spacing: -0.5px;
+        }
+        
+        h3 {
+            color: #374151;
+            font-size: 22px;
+            font-weight: 600;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            letter-spacing: -0.3px;
+        }
+        
+        /* Navigation Links */
+        .nav-links {
+            display: flex;
+            gap: 25px;
+            margin-bottom: 30px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .nav-links a { 
+            color: #2563eb; 
+            text-decoration: none; 
+            font-weight: 600;
+            font-size: 15px;
+            padding: 10px 20px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            background-color: #eff6ff;
+        }
+        
+        .nav-links a:hover {
+            background-color: #2563eb;
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+        
+        /* Message Alert */
+        .message { 
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            color: #1e40af; 
+            padding: 18px 24px; 
+            border-radius: 10px; 
+            margin-bottom: 30px;
+            border-left: 5px solid #2563eb;
+            font-weight: 500;
+            font-size: 15px;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.15);
+        }
+
+        /* --- NEW: FLEXBOX LAYOUT FOR CONTENT AND SIDEBAR --- */
+        .dashboard-layout {
+            display: flex;
+            gap: 30px; /* Space between table and sidebar */
+        }
+        .main-content {
+            flex-basis: 75%; /* Table takes 75% of the space */
+            min-width: 0;
+        }
+        .sidebar {
+            flex-basis: 25%; /* Sidebar takes 25% of the space */
+            padding: 20px;
+            background-color: #f0f7ff; /* Light blue background for emphasis */
+            border-radius: 10px;
+            height: fit-content;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.1);
+        }
+        .sidebar h4 {
+            color: #1e40af;
+            border-bottom: 2px dashed #b8daff;
+            padding-bottom: 5px;
+            margin-top: 15px;
+            font-size: 18px;
+        }
+        .sidebar p {
+            font-size: 0.9em;
+            line-height: 1.5;
+            color: #555;
+        }
+        
+        /* Table Styles */
+        table { 
+            width: 100%; 
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 25px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+        
+        th, td { 
+            padding: 16px 20px; 
+            text-align: left; 
+            font-size: 15px;
+        }
+        
+        th { 
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            color: #ffffff;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 13px;
+        }
+        
+        td {
+            border-bottom: 1px solid #e5e7eb;
+            color: #374151;
+            background-color: #ffffff;
+        }
+        
+        tbody tr {
+            transition: all 0.2s ease;
+        }
+        
+        tbody tr:hover {
+            background-color: #f9fafb;
+            transform: scale(1.005);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            color: #6b7280;
+            font-style: italic;
+            padding: 40px 20px;
+            background-color: #ffffff;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 992px) {
+             .dashboard-layout {
+                flex-direction: column;
+            }
+            .main-content, .sidebar {
+                flex-basis: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Welcome, {{ current_user.name }}! (Student Dashboard)</h2>
+        
+        <div class="nav-links">
+            <a href="{{ url_for('submit_complaint') }}">📝 Submit New Complaint</a>
+            <a href="{{ url_for('logout') }}">🚪 Logout</a>
+        </div>
+        
+        {% if message %}<div class="message">{{ message }}</div>{% endif %}
+
+        <div class="dashboard-layout">
+            
+            <div class="main-content">
+                <h3>My Submitted Complaints</h3>
+                <p style="color: #6b7280; font-style: italic;">This view uses the **Hash Map** (`student_id`) to retrieve your personal records quickly.</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Title</th>
+                            <th>Status</th>
+                            <th>Submitted On</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for complaint in complaints %}
+                        <tr>
+                            <td><strong>#{{ complaint.complaint_id }}</strong></td>
+                            <td>{{ complaint.title }}</td>
+                            <td>{{ complaint.status }}</td>
+                            <td>
+                                {% if complaint.submission_date %}
+                                    {{ format_ist(complaint.submission_date) }}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% if not complaints %}
+                        <tr>
+                            <td colspan="4" class="empty-state">No complaints submitted yet. Click "Submit New Complaint" to get started.</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="sidebar">
+                <h4>Our Vision</h4>
+                <p>"To be globally acclaimed Institute in Technical Education and Research for holistic Socio-economic development".</p>
+
+                <h4>Our Mission</h4>
+                <p>To ensure that 100% students are employable and employed in Industry, Higher Studies, become Entrepreneurs, Civil / Defense Services / Govt. Jobs and other areas like Sports and Theatre.</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html> -->
+
+
+
+
+<!-- <!DOCTYPE html>
+<html>
+<head>
+    <title>Student Dashboard</title>
+    <style>
+        /* General Styles */
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif; 
+            margin: 0; 
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        
+        .container { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            padding: 45px 50px; 
+            background-color: #ffffff; 
+            border-radius: 12px; 
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3), 0 4px 12px rgba(0, 0, 0, 0.1); 
+        }
+        
+        /* Header Styles */
+        h2 { 
+            color: #1a202c; 
+            border-bottom: 3px solid #2563eb; 
+            padding-bottom: 18px; 
+            margin-bottom: 30px;
+            font-weight: 700;
+            font-size: 32px;
+            letter-spacing: -0.5px;
+        }
+        
+        h3 {
+            color: #374151;
+            font-size: 22px;
+            font-weight: 600;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            letter-spacing: -0.3px;
+        }
+        
+        /* Navigation Links */
+        .nav-links {
+            display: flex;
+            gap: 25px;
+            margin-bottom: 30px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .nav-links a { 
+            color: #2563eb; 
+            text-decoration: none; 
+            font-weight: 600;
+            font-size: 15px;
+            padding: 10px 20px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            background-color: #eff6ff;
+        }
+        
+        .nav-links a:hover {
+            background-color: #2563eb;
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+        
+        /* Message Alert */
+        .message { 
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            color: #1e40af; 
+            padding: 18px 24px; 
+            border-radius: 10px; 
+            margin-bottom: 30px;
+            border-left: 5px solid #2563eb;
+            font-weight: 500;
+            font-size: 15px;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.15);
+        }
+        
+        /* Table Styles */
+        table { 
+            width: 100%; 
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 25px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+        
+        th, td { 
+            padding: 16px 20px; 
+            text-align: left; 
+            font-size: 15px;
+        }
+        
+        th { 
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            color: #ffffff;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 13px;
+        }
+        
+        td {
+            border-bottom: 1px solid #e5e7eb;
+            color: #374151;
+            background-color: #ffffff;
+        }
+        
+        tbody tr {
+            transition: all 0.2s ease;
+        }
+        
+        tbody tr:hover {
+            background-color: #f9fafb;
+            transform: scale(1.01);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+        
+        /* Status Badge Styling */
+        td:nth-child(3) {
+            font-weight: 600;
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            color: #6b7280;
+            font-style: italic;
+            padding: 40px 20px;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 30px 25px;
+            }
+            
+            h2 {
+                font-size: 24px;
+            }
+            
+            .nav-links {
+                flex-direction: column;
+                gap: 12px;
+            }
+            
+            table {
+                font-size: 13px;
+            }
+            
+            th, td {
+                padding: 12px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Welcome, {{ current_user.name }}!</h2>
+        
+        <div class="nav-links">
+            <a href="{{ url_for('submit_complaint') }}">📝 Submit New Complaint</a>
+            <a href="{{ url_for('logout') }}">🚪 Logout</a>
+        </div>
+        
+        {% if message %}<div class="message">{{ message }}</div>{% endif %}
+
+        <h3>My Submitted Complaints</h3>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Title</th>
+                    <th>Status</th>
+                    <th>Submitted On</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for complaint in complaints %}
+                <tr>
+                    <td><strong>#{{ complaint.complaint_id }}</strong></td>
+                    <td>{{ complaint.title }}</td>
+                    <td>{{ complaint.status }}</td>
+                    <td>
+                        {% if complaint.submission_date %}
+                            {{ format_ist(complaint.submission_date) }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+                {% if not complaints %}
+                <tr>
+                    <td colspan="4" class="empty-state">No complaints submitted yet. Click "Submit New Complaint" to get started.</td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html> -->
+
+
+
+<!-- <!DOCTYPE html>
+<html>
+<head><title>Student Dashboard</title><style>
+    body{font-family:Arial;margin:40px;}h2{color:#007bff;}table{width:100%;border-collapse:collapse;margin-top:20px;}th,td{border:1px solid #ddd;padding:12px;text-align:left;}th{background-color:#f2f2f2;}a{color:#007bff;} .message{background:#d4edda;color:#155724;padding:15px;border-radius:5px;margin-bottom:20px;}
+</style></head>
+<body>
+    <h2>Welcome, {{ current_user.name }}! (Student Dashboard)</h2>
+    <p><a href="{{ url_for('submit_complaint') }}">Submit New Complaint</a> | <a href="{{ url_for('logout') }}">Logout</a></p>
+    {% if message %}<div class="message">{{ message }}</div>{% endif %}
+
+    <h3>My Submitted Complaints (Personal History)</h3>
+    <p>This view uses the **Hash Map** (`student_id`) to retrieve your personal records quickly.</p>
+    <table>
+        <thead>
+            <tr><th>ID</th><th>Title</th><th>Status</th><th>Submitted On</th></tr>
+        </thead>
+        <tbody>
+            {% for complaint in complaints %}
+            <tr>
+                <td>{{ complaint.complaint_id }}</td>
+                <td>{{ complaint.title }}</td>
+                <td>{{ complaint.status }}</td>
+                <td>
+                    {% if complaint.submission_date %}
+                        {{ format_ist(complaint.submission_date) }}
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+            {% if not complaints %}<tr><td colspan="4">No complaints submitted yet.</td></tr>{% endif %}
+        </tbody>
+    </table>
+</body>
+</html> -->
